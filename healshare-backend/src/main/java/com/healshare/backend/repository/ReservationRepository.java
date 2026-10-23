@@ -22,4 +22,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     List<Reservation> findByMedicineIdIn(List<Long> medicineIds);
 
     long countByMedicineId(Long medicineId);
+
+    long countByMedicineIdAndStatusIn(Long medicineId, List<String> statuses);
 }

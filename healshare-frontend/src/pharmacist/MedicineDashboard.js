@@ -150,11 +150,37 @@ function MedicineDashboard() {
       alert("Updated successfully!");
       await fetchMedicinesOnly();
       setEditMode(false);
-    } catch (err) {
-      console.error("Bulk edit error:", err);
-      alert("Update failed");
+    
+} catch (err) {
+  console.error("Bulk edit error:", err);
+  console.log("HTTP status:", err.response?.status);
+  console.log("Backend response:", err.response?.data);
+
+  const data = err.response?.data;
+  let message = "";
+
+  if (typeof data === "string") {
+    message = data.trim();
+  } else if (data && typeof data === "object") {
+    message = data.message || data.error || "";
+  }
+
+  if (!message) {
+    if (err.response?.status === 409) {
+      message = "Cannot update this medicine because active reservations exist.";
+    } else if (err.response?.status === 400) {
+      message = "Invalid medicine details. Please check your input.";
+    } else if (err.response?.status === 403) {
+      message = "You are not allowed to update this medicine.";
+    } else {
+      message = "Unable to update medicine. Please try again.";
     }
-  };
+  }
+
+  alert(message);
+  }
+};
+
 
   // ---- FIXED DELETE: No double-delete, no stale selection ----
   const handleBulkDelete = async (ids) => {
@@ -196,9 +222,17 @@ function MedicineDashboard() {
       await fetchMedicinesOnly();
       setDeleteMode(false);
     } catch (err) {
-      console.error("Delete error:", err);
-      alert("Failed to delete");
-    }
+  console.error("Delete error:", err);
+
+  const message =
+    typeof err.response?.data === "string"
+      ? err.response.data
+      : err.response?.data?.message ||
+        err.response?.data?.error ||
+        "Failed to delete medicine. Please try again.";
+
+  alert(message);
+}
   };
 
   const computeFiltered = () => {

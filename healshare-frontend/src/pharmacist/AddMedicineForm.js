@@ -47,7 +47,21 @@ function AddMedicineForm({ onSubmit, onCancel }) {
         type="number"
         placeholder="Price"
         value={formData.price}
-        onChange={e => setFormData({ ...formData, price: e.target.value })}
+       onChange={(e) => {
+  const price = e.target.value;
+
+  setFormData((prev) => ({
+    ...prev,
+    price,
+    discountedPrice:
+      price !== "" && Number(price) === 0
+        ? "0"
+        : Number(prev.price) === 0 && Number(price) > 0 &&
+          prev.discountedPrice === "0"
+        ? ""
+        : prev.discountedPrice,
+  }));
+}}
       />
 
       <input

@@ -84,7 +84,10 @@ public class MedicineController {
             throw new RuntimeException("Expiry is today or tomorrow. Cannot add this medicine.");
         }
 
-        med.setFree(med.getPrice() == 0);
+        med.setFree(
+                (med.getPrice() != null && med.getPrice() == 0)
+                        || (med.getDiscountedPrice() != null && med.getDiscountedPrice() == 0)
+        );
         med.setPharmacistId(pharmacistId);
 
         return medicineRepository.save(med);
@@ -117,9 +120,14 @@ public class MedicineController {
             throw new RuntimeException("Expiry is today or tomorrow. Cannot update this medicine.");
         }
 
+
+
         med.setId(id);
         med.setPharmacistId(pharmacistId);
-        med.setFree(med.getPrice() == 0);
+        med.setFree(
+                (med.getPrice() != null && med.getPrice() == 0)
+                        || (med.getDiscountedPrice() != null && med.getDiscountedPrice() == 0)
+        );
 
         return medicineRepository.save(med);
     }
@@ -149,21 +157,25 @@ public class MedicineController {
             return ResponseEntity.status(403).body("You are not allowed to delete this medicine");
         }
 
-        // Count reservations for this medicine
-        long reservationsCount = reservationRepository.countByMedicineId(med.getId());
-        String warningMessage = "";
-        if (reservationsCount > 0) {
-            warningMessage = "⚠️ Warning: This medicine has " + reservationsCount +
-                    " active reservation(s). Deleting it will remove them.";
+
+        // Count reservations that still hold stock
+        long activeReservations = reservationRepository
+                .countByMedicineIdAndStatusIn(
+                        med.getId(),
+                        List.of("PENDING", "APPROVED")
+                );
+
+        if (activeReservations > 0) {
+            return ResponseEntity.status(409).body(
+                    "Cannot delete this medicine because it has "
+                            + activeReservations
+                            + " active reservation(s)."
+            );
         }
 
         // If not confirmed, return warning (or NO_WARNING for clean delete)
         if (!confirm) {
-            if (!warningMessage.isEmpty()) {
-                return ResponseEntity.ok(warningMessage);
-            } else {
-                return ResponseEntity.ok("NO_WARNING");
-            }
+            return ResponseEntity.ok("NO_WARNING");
         }
 
         // Save notification
@@ -176,12 +188,7 @@ public class MedicineController {
         // Delete medicine
         medicineRepository.deleteById(id);
 
-        String responseMessage = "Medicine deleted successfully.";
-        if (!warningMessage.isEmpty()) {
-            responseMessage += " " + warningMessage;
-        }
-
-        return ResponseEntity.ok(responseMessage);
+        return ResponseEntity.ok("Medicine deleted successfully.");
     }
     // ✅ Get ALL medicines for customers (public)
     @GetMapping("/all")

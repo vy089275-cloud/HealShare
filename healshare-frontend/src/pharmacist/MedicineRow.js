@@ -11,9 +11,25 @@ function MedicineRow({
 }) {
   const row = editData?.[medicine.id] || medicine;
 
-  const handleChange = (field, value) => {
-    updateRow(medicine.id, { ...row, [field]: value });
-  };
+  
+const handleChange = (field, value) => {
+  const updatedRow = { ...row, [field]: value };
+
+  if (field === "price") {
+    if (value === 0) {
+      updatedRow.discountedPrice = 0;
+    } else if (
+      Number(row.price) === 0 &&
+      value > 0 &&
+      Number(row.discountedPrice) === 0
+    ) {
+      updatedRow.discountedPrice = null;
+    }
+  }
+
+  updateRow(medicine.id, updatedRow);
+};
+
 
   const editable = editMode && isSelected;
 
@@ -66,15 +82,22 @@ function MedicineRow({
         {editable ? (
           <input
             type="number"
-            value={row.discountedPrice || ""}
+            value={row.discountedPrice ?? ""}
             onChange={(e) =>
               handleChange("discountedPrice", e.target.value === "" ? null : Number(e.target.value))
             }
           />
-        ) : row.discountedPrice || "–"}
+        ) : row.discountedPrice ?? "–"}
       </td>
 
-      <td>{row.free ? "Yes" : "–"}</td>
+      <td>
+  {(row.price !== "" && row.price != null && Number(row.price) === 0) ||
+  (row.discountedPrice !== "" &&
+    row.discountedPrice != null &&
+    Number(row.discountedPrice) === 0)
+    ? "Yes"
+    : "–"}
+</td>
     </tr>
   );
 }

@@ -127,14 +127,5 @@ public class ReservationService {
 
         // Delete the reservation
         reservationRepository.delete(r);
-
-        // Check medicine quantity
-        medicineRepository.findById(r.getMedicineId()).ifPresent(med -> {
-            if (med.getQuantity() == 0) {
-                // Delete medicine if quantity is zero
-                medicineRepository.delete(med);
-            }
-            // Otherwise leave it as is
-        });
     }
 }
