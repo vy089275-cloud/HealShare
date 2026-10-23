@@ -9,7 +9,6 @@ import com.healshare.backend.repository.MedicineRepository;
 import com.healshare.backend.repository.PharmacistRepository;
 import com.healshare.backend.repository.ReservationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -137,22 +136,5 @@ public class ReservationService {
             }
             // Otherwise leave it as is
         });
-    }
-
-    // Scheduled task: delete approved reservations older than 15 days
-    @Scheduled(cron = "0 0 0 * * ?") // daily at midnight
-    public void removeExpiredReservations() {
-        LocalDateTime expiryThreshold = LocalDateTime.now().minusDays(15);
-
-        reservationRepository.findAll().stream()
-                .filter(r -> "APPROVED".equals(r.getStatus()) && r.getApprovedAt() != null)
-                .filter(r -> r.getApprovedAt().isBefore(expiryThreshold))
-                .forEach(r -> {
-                    medicineRepository.findById(r.getMedicineId()).ifPresent(med -> {
-                        med.setQuantity(med.getQuantity() + r.getQuantity());
-                        medicineRepository.save(med);
-                    });
-                    reservationRepository.delete(r);
-                });
     }
 }

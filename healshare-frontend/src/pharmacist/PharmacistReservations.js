@@ -78,6 +78,7 @@ function PharmacistReservations() {
       <table className="reservations-table">
         <thead>
           <tr>
+            <th>Reservation ID</th>
             <th>Medicine</th>
             <th>Reserved Qty</th>
             <th>Total Price</th>
@@ -89,6 +90,7 @@ function PharmacistReservations() {
         <tbody>
           {reservations.map((r) => (
             <tr key={r.id}>
+              <td>{r.id}</td>
               <td>{r.medicineName}</td>
               <td>{r.quantity}</td>
               <td>{r.totalPrice === 0 ? "Free" : `₹${r.totalPrice}`}</td>

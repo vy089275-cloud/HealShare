@@ -15,6 +15,7 @@ import Notification from "./pharmacist/Notification";
 import CustomerMedicines from "./customer/CustomerMedicines";
 import PharmacistReservations from "./pharmacist/PharmacistReservations";
 import CustomerReservations from "./customer/CustomerReservations";
+import AnalyticsDashboard from "./pharmacist/AnalyticsDashboard";
 
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
         <Route path="/pharmacist/medicines" element={<MedicineDashboard />} />
         <Route path="/pharmacist/notifications" element={<Notification />} />
         <Route path="/pharmacist/dashboard" element={<PharmacistDashboard />} />
+        <Route path="/pharmacist/analytics" element={<AnalyticsDashboard />} />
         <Route path="/pharmacist/reservations" element={<PharmacistReservations />} />
 
         {/* Customer routes */}

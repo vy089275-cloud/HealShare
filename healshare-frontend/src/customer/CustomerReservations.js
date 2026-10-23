@@ -66,6 +66,7 @@ function CustomerReservations() {
             <th>Qty</th>
             <th>Total Price</th>
             <th>Pharmacy</th>
+            <th>Reserved At</th>
             <th>Approved At</th>
             <th>Expiry</th>
           </tr>
@@ -99,8 +100,29 @@ function CustomerReservations() {
                 />
                 <span>{r.pharmacyName}</span>
               </td>
+              <td>
+                {r.reservedAt
+                ? new Date(r.reservedAt).toLocaleString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                })
+                : "Unknown"}
+              </td>
 
-              <td>{r.approvedAt || "Pending"}</td>
+              <td>
+                {r.approvedAt
+                ? new Date(r.approvedAt).toLocaleString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                })
+                : "Pending"}
+              </td>
               <td>{r.expiryDate || "Unknown"}</td>
             </tr>
           ))}

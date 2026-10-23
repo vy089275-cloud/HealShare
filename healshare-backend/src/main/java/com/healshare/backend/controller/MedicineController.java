@@ -37,43 +37,32 @@ public class MedicineController {
     private ReservationRepository reservationRepository;
 
     // ✅ Get all medicines of logged-in pharmacist
+
+
+    // Get all medicines of the logged-in pharmacist
     @GetMapping
     public List<Medicine> getMedicines(HttpServletRequest request) {
         String role = (String) request.getAttribute("role");
         String email = (String) request.getAttribute("email");
 
-        if (!"PHARMACIST".equals(role)) return List.of();
+        if (!"PHARMACIST".equals(role)) {
+            return List.of();
+        }
 
         Long pharmacistId = pharmacistRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Pharmacist not found"))
                 .getId();
 
-        LocalDate today = LocalDate.now();
+        List<Medicine> medicines =
+                medicineRepository.findByPharmacistId(pharmacistId);
 
-        List<Medicine> meds = medicineRepository.findByPharmacistId(pharmacistId);
+        // Sort alphabetically by medicine name
+        medicines.sort((m1, m2) ->
+                m1.getName().compareToIgnoreCase(m2.getName()));
 
-        for (Medicine med : meds) {
-            long daysLeft = ChronoUnit.DAYS.between(today, med.getExpiry());
-            if (daysLeft <= 1) {
-                Notification n = new Notification();
-                n.setPharmacistId(pharmacistId);
-                n.setMessage("Medicine '" + med.getName() + "' (Qty: " + med.getQuantity() +
-                        ") deleted automatically as expiry is near.");
-                n.setTimestamp(LocalDateTime.now());
-                notificationRepository.save(n);
-
-                medicineRepository.deleteById(med.getId());
-            }
-        }
-
-        // Fetch medicines again after possible deletions
-        List<Medicine> remainingMeds = medicineRepository.findByPharmacistId(pharmacistId);
-
-        // ⭐ Sort alphabetically by name
-        remainingMeds.sort((m1, m2) -> m1.getName().compareToIgnoreCase(m2.getName()));
-
-        return remainingMeds;
+        return medicines;
     }
+
 
     // ✅ Add medicine for logged-in pharmacist
     @PostMapping

@@ -1,3 +1,4 @@
+
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import PropTypes from "prop-types";
@@ -7,12 +8,19 @@ export default function Sidebar({ open, setOpen, notificationCount = 0 }) {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    // clear auth tokens if you have, then navigate to login
     navigate("/");
   };
 
+  const navigateTo = (path) => {
+    navigate(path);
+    setOpen(false);
+  };
+
   return (
-    <aside className={`ph-sidebar ${open ? "open" : ""}`} aria-hidden={!open}>
+    <aside
+      className={`ph-sidebar ${open ? "open" : ""}`}
+      aria-hidden={!open}
+    >
       {open && (
         <button
           className="ph-sidebar-close"
@@ -27,43 +35,55 @@ export default function Sidebar({ open, setOpen, notificationCount = 0 }) {
         <ul>
           <li
             className="ph-side-item"
-            onClick={() => {
-              navigate("/pharmacist/medicines");
-              setOpen(false);
-            }}
+            onClick={() => navigateTo("/pharmacist/medicines")}
             role="button"
             tabIndex={0}
-            onKeyDown={(e) => e.key === "Enter" && (navigate("/pharmacist/medicines"), setOpen(false))}
+            onKeyDown={(e) =>
+              e.key === "Enter" && navigateTo("/pharmacist/medicines")
+            }
           >
             Medicines
           </li>
 
           <li
             className="ph-side-item"
-            onClick={() => {
-              navigate("/pharmacist/reservations");
-              setOpen(false);
-            }}
+            onClick={() => navigateTo("/pharmacist/analytics")}
             role="button"
             tabIndex={0}
-            onKeyDown={(e) => e.key === "Enter" && (navigate("/pharmacist/reservations"), setOpen(false))}
+            onKeyDown={(e) =>
+              e.key === "Enter" && navigateTo("/pharmacist/analytics")
+            }
+          >
+            Analytics
+          </li>
+
+          <li
+            className="ph-side-item"
+            onClick={() => navigateTo("/pharmacist/reservations")}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) =>
+              e.key === "Enter" && navigateTo("/pharmacist/reservations")
+            }
           >
             Reservations
           </li>
 
           <li
             className="ph-side-item"
-            onClick={() => {
-              navigate("/pharmacist/notifications");
-              setOpen(false);
-            }}
+            onClick={() => navigateTo("/pharmacist/notifications")}
             role="button"
             tabIndex={0}
-            onKeyDown={(e) => e.key === "Enter" && (navigate("/pharmacist/notifications"), setOpen(false))}
+            onKeyDown={(e) =>
+              e.key === "Enter" && navigateTo("/pharmacist/notifications")
+            }
           >
             Notifications
             {notificationCount > 0 && (
-              <span className="ph-badge" aria-label={`${notificationCount} unread notifications`}>
+              <span
+                className="ph-badge"
+                aria-label={`${notificationCount} unread notifications`}
+              >
                 {notificationCount}
               </span>
             )}
