@@ -1,5 +1,7 @@
 package com.healshare.backend.controller;
 
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
 import com.healshare.backend.entity.Pharmacist;
 import com.healshare.backend.repository.PharmacistRepository;
 import com.healshare.backend.security.JwtUtil;
@@ -7,9 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.*;
 
@@ -26,6 +26,9 @@ public class PharmacistController {
 
     @Autowired
     private JwtUtil jwtUtil;
+
+    @Autowired
+    private Cloudinary cloudinary;
 
     // ===========================
     // ⭐ Pharmacist Registration
@@ -47,35 +50,39 @@ public class PharmacistController {
         List<String> photoUrls = new ArrayList<>();
 
         if (photos != null && photos.length > 0) {
+
             if (photos.length > 3) {
                 response.put("error", "Maximum 3 photos allowed");
                 return response;
             }
 
-            String uploadDir = System.getProperty("user.dir") + File.separator +
-                    "uploads" + File.separator + "pharmacists" + File.separator;
-
-            File dir = new File(uploadDir);
-            if (!dir.exists()) dir.mkdirs();
-
+            // Validate all photos before uploading
             for (MultipartFile photo : photos) {
+
+                if (photo.isEmpty()) {
+                    response.put("error", "Uploaded photo cannot be empty");
+                    return response;
+                }
+
                 if (photo.getSize() > 3 * 1024 * 1024) {
                     response.put("error", "File size must be below 3MB");
                     return response;
                 }
+            }
 
-                // Remove spaces & unsafe characters
-                String originalName = Objects.requireNonNull(photo.getOriginalFilename());
-                String cleanedName = originalName.replaceAll("\\s+", "_");   // spaces → underscores
-                cleanedName = cleanedName.replaceAll("[^a-zA-Z0-9._-]", ""); // remove special chars
+            // Upload validated photos to Cloudinary
+            for (MultipartFile photo : photos) {
 
-                String fileName = UUID.randomUUID() + "_" + cleanedName;
+                Map uploadResult = cloudinary.uploader().upload(
+                        photo.getBytes(),
+                        ObjectUtils.asMap(
+                                "folder", "healshare/pharmacists"
+                        )
+                );
 
-                File dest = new File(uploadDir + fileName);
-                photo.transferTo(dest);
+                String photoUrl = (String) uploadResult.get("secure_url");
 
-                String baseUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
-                photoUrls.add(baseUrl + "/uploads/pharmacists/" + fileName);
+                photoUrls.add(photoUrl);
             }
         }
 
@@ -186,15 +193,28 @@ public class PharmacistController {
 
         Pharmacist pharmacist = pharmacistOpt.get();
 
-// Delete uploaded photos from server
+
+        // Delete uploaded photos from Cloudinary
         if (pharmacist.getShopPhotoUrls() != null) {
             for (String url : pharmacist.getShopPhotoUrls()) {
                 try {
-                    String fileName = url.substring(url.lastIndexOf("/") + 1);
-                    File file = new File(System.getProperty("user.dir") + "/uploads/pharmacists/" + fileName);
-                    if (file.exists()) file.delete();
+                    if (url != null && url.contains("res.cloudinary.com")) {
+
+                        String publicId = url.substring(url.indexOf("/upload/") + 8);
+
+                        // Remove version number from URL
+                        publicId = publicId.replaceFirst("^v\\d+/", "");
+
+                        // Remove file extension
+                        publicId = publicId.replaceFirst("\\.[^.]+$", "");
+
+                        cloudinary.uploader().destroy(
+                                publicId,
+                                ObjectUtils.emptyMap()
+                        );
+                    }
                 } catch (Exception e) {
-                    e.printStackTrace(); // log error but continue
+                    e.printStackTrace();
                 }
             }
         }
