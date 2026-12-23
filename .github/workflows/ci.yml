@@ -43,6 +43,9 @@ jobs:
         working-directory: healshare-backend
         env:
           DB_PASSWORD: postgres
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
         run: >
           ./mvnw clean test
           -Dspring.datasource.url=jdbc:postgresql://localhost:5432/healshare
