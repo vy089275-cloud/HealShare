@@ -27,13 +27,16 @@ public class MedicineExpiryCleanupService {
     @Scheduled(cron = "0 0 0 * * ?", zone = "Asia/Kolkata")
     @Transactional
     public void deleteExpiredMedicines() {
-        LocalDate today = LocalDate.now();
+        System.out.println("Medicine expiry cleanup is running");
+        LocalDate today = LocalDate.now(
+                java.time.ZoneId.of("Asia/Kolkata")
+        );
 
         List<Medicine> medicines = medicineRepository.findAll();
 
         for (Medicine medicine : medicines) {
             if (medicine.getExpiry() != null
-                    && !medicine.getExpiry().isAfter(today)) {
+                    && !medicine.getExpiry().isAfter(today.plusDays(1))) {
 
                 Notification notification = new Notification();
                 notification.setPharmacistId(medicine.getPharmacistId());
@@ -42,7 +45,9 @@ public class MedicineExpiryCleanupService {
                                 + "' (Qty: " + medicine.getQuantity()
                                 + ") deleted automatically because it expired."
                 );
-                notification.setTimestamp(LocalDateTime.now());
+                notification.setTimestamp(
+                        LocalDateTime.now(java.time.ZoneId.of("Asia/Kolkata"))
+                );
 
                 notificationRepository.save(notification);
                 medicineRepository.delete(medicine);
