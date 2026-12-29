@@ -22,6 +22,7 @@ public class ReservationCleanupService {
     // Runs every day at midnight
     @Scheduled(cron = "0 0 0 * * ?")
     public void deleteExpiredApprovedReservations() {
+        System.out.println("HealShare: Reservation cleanup service executed.");
         LocalDateTime cutoff = LocalDateTime.now().minusDays(15);
         List<Reservation> expiredReservations =
                 reservationRepository.findByStatusAndApprovedAtBefore("APPROVED", cutoff);
